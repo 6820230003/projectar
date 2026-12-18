@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#14181f">
+  <title>AR Color Mixer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%A5%A4%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./lib/three/three.module.js",
+      "three/addons/": "./lib/three/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- พื้นที่แสดงกล้อง + 3D -->
+  <div id="ar-container"></div>
+
+  <!-- หน้าเริ่มเกม -->
+  <section id="start" class="screen">
+    <div class="card">
+      <h1>AR Color Mixer</h1>
+      <p class="sub">เกมผสมสีด้วยเครื่องปั่น 3 มิติ</p>
+      <ol class="how">
+        <li>เปิดการ์ด Marker บนอีกจอ หรือพิมพ์ออกมา</li>
+        <li>กด <b>เริ่มส่องการ์ด</b> แล้วอนุญาตให้ใช้กล้อง</li>
+        <li>เลือกแม่สี 2 สี แล้วกด <b>ปั่น!</b></li>
+      </ol>
+      <button id="btn-start" class="btn primary">เริ่มส่องการ์ด</button>
+      <a class="link" href="assets/marker/marker_card.png" target="_blank" rel="noopener">เปิดการ์ด Marker</a>
+      <button id="btn-demo" class="btn ghost">โหมดทดสอบ (ไม่ใช้กล้อง)</button>
+      <p id="start-msg" class="msg" role="status"></p>
+    </div>
+  </section>
+
+  <!-- แถบหัว: โจทย์ -->
+  <header id="hud-top" class="hidden">
+    <div class="challenge">
+      <span class="swatch" id="target-swatch"></span>
+      <div>
+        <div class="small" id="challenge-no">โจทย์ที่ 1/3</div>
+        <div class="big" id="challenge-text">ผสมให้ได้ สีเขียว</div>
+      </div>
+    </div>
+    <div class="dots" id="dots"></div>
+  </header>
+
+  <div id="scan-hint" class="hidden">ส่องกล้องไปที่การ์ด Marker</div>
+  <div id="toast" class="hidden" role="status"></div>
+
+  <!-- แผงควบคุมด้านล่าง -->
+  <footer id="hud-bottom" class="hidden">
+    <div id="banner" class="banner hidden"></div>
+
+    <div class="recipe" id="recipe">
+      <span class="slot" id="slot-0">?</span>
+      <span class="plus">+</span>
+      <span class="slot" id="slot-1">?</span>
+    </div>
+
+    <div class="colors" id="colors">
+      <button class="color" data-color="red"    style="--c:#e53935"><i></i><span>แดง</span></button>
+      <button class="color" data-color="yellow" style="--c:#fdd835"><i></i><span>เหลือง</span></button>
+      <button class="color" data-color="blue"   style="--c:#1e88e5"><i></i><span>น้ำเงิน</span></button>
+    </div>
+
+    <div class="actions">
+      <button id="btn-reset" class="btn ghost small">รีเซ็ต</button>
+      <button id="btn-main" class="btn primary" disabled>ปั่น!</button>
+    </div>
+  </footer>
+
+  <!-- หน้าจบเกม -->
+  <section id="end" class="screen hidden">
+    <div class="card">
+      <h1>เก่งมาก!</h1>
+      <p class="sub">ผสมครบทั้ง 3 โจทย์แล้ว</p>
+      <div class="stars" id="stars"></div>
+      <p id="end-text" class="msg"></p>
+      <button id="btn-again" class="btn primary">เล่นอีกครั้ง</button>
+    </div>
+  </section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "ar-color-mixer",
+  "version": "1.0.0",
+  "description": "WebAR เกมผสมสี: เครื่องปั่น 3D + Marker 1 ใบ + 3 โจทย์",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "npx --yes http-server . -p 5500 -c-1",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คอมไพล์ Marker → targets.mind</title>
+<style>
+  body{font-family:system-ui,"Noto Sans Thai",sans-serif;max-width:640px;margin:32px auto;padding:0 16px;line-height:1.6}
+  button,input{font-size:16px} button{padding:10px 18px;border-radius:8px;border:0;background:#1e88e5;color:#fff;cursor:pointer}
+  #bar{height:10px;background:#ddd;border-radius:6px;overflow:hidden;margin:12px 0} #fill{height:100%;width:0;background:#43a047}
+  img{max-width:240px;border:1px solid #ccc;border-radius:8px}
+</style>
+</head>
+<body>
+<h2>คอมไพล์การ์ด Marker เป็นไฟล์ <code>targets.mind</code></h2>
+<p>ปกติไฟล์ <code>assets/marker/targets.mind</code> ถูกทำไว้ให้แล้ว ใช้หน้านี้เมื่อคุณเปลี่ยนรูปการ์ด</p>
+<p><input type="file" id="file" accept="image/*"> หรือใช้รูปเริ่มต้น</p>
+<img id="preview" src="../assets/marker/marker_card.png" alt="marker">
+<p><button id="go">เริ่มคอมไพล์</button></p>
+<div id="bar"><div id="fill"></div></div>
+<p id="status">พร้อม</p>
+<p><a id="dl" style="display:none">⬇ ดาวน์โหลด targets.mind</a> (นำไปวางที่ <code>assets/marker/</code>)</p>
+<script type="module">
+import { Compiler } from "../lib/mindar/mindar-image.prod.js";
+const $ = id => document.getElementById(id);
+$("file").onchange = e => { const f = e.target.files[0]; if (f) $("preview").src = URL.createObjectURL(f); };
+async function run() {
+  const img = $("preview");
+  if (!img.complete) await new Promise(r => img.onload = r);
+  $("status").textContent = "กำลังคอมไพล์… (ประมาณ 10-60 วินาที)";
+  const c = new Compiler();
+  await c.compileImageTargets([img], p => { $("fill").style.width = p.toFixed(0) + "%"; });
+  const buf = await c.exportData();
+  const blob = new Blob([buf]);
+  $("dl").href = URL.createObjectURL(blob); $("dl").download = "targets.mind"; $("dl").style.display = "inline";
+  $("status").textContent = "เสร็จแล้ว (" + (buf.byteLength/1024).toFixed(0) + " KB)";
+  // base64 for automation
+  let s = ""; const u = new Uint8Array(buf); for (let i=0;i<u.length;i+=8192) s += String.fromCharCode.apply(null, u.subarray(i,i+8192));
+  window.__mindBase64 = btoa(s);
+  return window.__mindBase64;
+}
+window.__compile = run;
+$("go").onclick = run;
+</script>
+</body>
+</html>
