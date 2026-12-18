@@ -20,6 +20,24 @@ let rig = null;
 let isAR = false;
 let tracking = false;
 
+// ท่าของโมเดลบนการ์ด: 'upright' = ตั้งตรงตามหน้าการ์ด (การ์ดตั้งบนจอ/ผนัง), 'flat' = ลุกขึ้นจากการ์ดที่วางราบบนโต๊ะ
+let orient = 'upright';
+try { orient = localStorage.getItem('arcm-orient') === 'flat' ? 'flat' : 'upright'; } catch { /* ไม่เป็นไร */ }
+const orientParam = new URLSearchParams(location.search).get('orient');
+if (orientParam === 'flat' || orientParam === 'upright') orient = orientParam;
+
+function applyOrient() {
+  if (!rig || !isAR) return;
+  if (orient === 'flat') {
+    rig.root.rotation.set(Math.PI / 2, 0, 0);   // แกน Y ของโมเดล → แกน Z ของการ์ด (พุ่งออกจากโต๊ะ)
+    rig.root.position.set(0, 0, 0);
+  } else {
+    rig.root.rotation.set(0, 0, 0);             // แกน Y ของโมเดล → แกน Y ของการ์ด (ขึ้นด้านบนของการ์ด)
+    rig.root.position.set(0, -0.3, 0.1);
+  }
+  $('btn-orient').textContent = orient === 'flat' ? 'ท่าโมเดล: วางราบ' : 'ท่าโมเดล: ตั้งตรง';
+}
+
 // ---------------------------------------------------------------- UI
 let toastTimer = 0;
 function toast(msg, ms = 2200) {
@@ -94,6 +112,7 @@ function showEnd() {
   el.top.classList.add('hidden');
   el.bottom.classList.add('hidden');
   el.hint.classList.add('hidden');
+  $('btn-orient').classList.add('hidden');
   const s = game.stars();
   $('stars').innerHTML = [1, 2, 3].map((i) => `<span class="${i <= s ? '' : 'off'}">★</span>`).join('');
   $('end-text').className = 'msg ok';
@@ -141,6 +160,7 @@ $('btn-again').addEventListener('click', () => {
   el.end.classList.add('hidden');
   el.top.classList.remove('hidden');
   el.bottom.classList.remove('hidden');
+  if (isAR) $('btn-orient').classList.remove('hidden');
   if (isAR && !tracking) el.hint.classList.remove('hidden');
 });
 
@@ -173,10 +193,9 @@ async function startAR() {
   addLights(scene);
 
   const anchor = mind.addAnchor(0);
-  // การ์ดวางราบ: แกน Y ของโมเดลต้องชี้ออกจากการ์ด (แกน Z ของ Marker)
-  rig.root.rotation.x = Math.PI / 2;
   rig.root.scale.setScalar(0.6);
   anchor.group.add(rig.root);
+  applyOrient();
   anchor.onTargetFound = () => { tracking = true; el.hint.classList.add('hidden'); };
   anchor.onTargetLost = () => { tracking = false; if (game.phase !== 'complete') el.hint.classList.remove('hidden'); };
 
@@ -233,8 +252,16 @@ async function startDemo() {
   });
 }
 
+$('btn-orient').addEventListener('click', () => {
+  orient = orient === 'flat' ? 'upright' : 'flat';
+  try { localStorage.setItem('arcm-orient', orient); } catch { /* ไม่เป็นไร */ }
+  applyOrient();
+  toast(orient === 'flat' ? 'ท่าวางราบ: เหมาะกับการ์ดที่วางบนโต๊ะ' : 'ท่าตั้งตรง: เหมาะกับการ์ดที่ตั้งบนจอ/ผนัง', 2800);
+});
+
 function enterGame() {
   el.start.classList.add('hidden');
+  if (isAR) $('btn-orient').classList.remove('hidden');
   el.top.classList.remove('hidden');
   el.bottom.classList.remove('hidden');
   syncRig();
